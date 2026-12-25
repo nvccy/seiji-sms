@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="color-scheme" content="dark"/>
+<title>seiji smsbomb</title>
+<style>
+  :root{
+    --bg:#000;
+    --panel:#0a0a0a;
+    --line:#262626;
+    --line-2:#3a3a3a;
+    --text:#fff;
+    --muted:#a3a3a3;
+    --dim:#6b6b6b;
+    --gold:#ffd700;
+    --red:#ff5c5c;
+    --green:#7ee787;
+    --blue:#9ecbff;
+    --font:'Space Grotesk',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+  body{
+    background:var(--bg);color:var(--text);font-family:var(--font);
+    font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  button,input{font-family:inherit}
+  .wrap{width:100%;max-width:1040px;margin:0 auto;padding:0 18px}
+  @media(min-width:720px){.wrap{padding:0 24px}}
+
+  .hero{
+    display:flex;flex-direction:column;align-items:center;gap:14px;
+    padding:28px 0 8px;
+  }
+  @media(min-width:720px){.hero{padding:38px 0 8px;gap:18px}}
+  .brand{
+    display:flex;align-items:center;justify-content:center;gap:14px;
+    width:100%;min-width:0;
+  }
+  @media(min-width:720px){.brand{gap:20px}}
+  .pic{
+    width:clamp(72px,20vw,120px);aspect-ratio:1;flex-shrink:0;
+    border-radius:50%;background:#fff;color:#000;
+    border:5px solid #000;box-shadow:0 0 0 1px #4a4a4a;
+    display:grid;place-items:center;overflow:hidden;
+    font-weight:700;font-size:clamp(1.4rem,5vw,2.2rem);letter-spacing:-.04em;
+  }
+  h1{
+    font-size:clamp(1.55rem,7.2vw,2.9rem);font-weight:700;
+    letter-spacing:-.035em;line-height:1.02;min-width:0;
+    overflow-wrap:anywhere;text-align:left;
+  }
+  h1 .lt{color:var(--gold)}
+
+  .members{
+    display:none;align-items:center;justify-content:center;
+    gap:10px;padding:6px 16px;
+    border:1px solid var(--line-2);border-radius:999px;
+    background:var(--panel);font-size:13px;color:var(--muted);
+  }
+  .members.live{display:inline-flex}
+  .members b{color:#fff;font-size:1rem;font-weight:700;letter-spacing:.04em}
+  .dot{width:8px;height:8px;border-radius:50%;background:#fff;flex-shrink:0;
+    animation:pulse 1.8s ease-in-out infinite}
+  @keyframes pulse{50%{opacity:.25}}
+
+  .block{padding:40px 0 0}
+  @media(min-width:720px){.block{padding:56px 0 0}}
+  .block h2{
+    font-size:clamp(1.5rem,5vw,2rem);font-weight:700;
+    letter-spacing:-.03em;line-height:1.1;margin-bottom:18px;
+  }
+
+  .count-grid{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;text-align:center;
+  }
+  @media(min-width:720px){.count-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}}
+  .count-card{
+    position:relative;overflow:hidden;min-width:0;
+    border:1px solid var(--line);background:var(--panel);
+    border-radius:20px;padding:16px 12px 14px;
+  }
+  @media(min-width:720px){.count-card{padding:26px 18px 22px}}
+  .count-card .k{
+    font-size:10px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--muted);font-weight:600;
+  }
+  .count-card .num{
+    display:block;margin-top:10px;font-size:clamp(1.7rem,6.5vw,2.3rem);
+    font-weight:700;line-height:1;letter-spacing:-.04em;
+    font-variant-numeric:tabular-nums;
+  }
+  .count-card .num.voice{color:var(--gold)}
+  .count-card .num.target-num{
+    font-size:clamp(.85rem,3.7vw,1.05rem);letter-spacing:-.01em;
+    margin-top:15px;word-break:break-all;line-height:1.2;
+  }
+  .count-card .s{
+    display:block;margin-top:8px;font-size:11px;line-height:1.4;
+    color:var(--dim);letter-spacing:.02em;
+  }
+  .count-card .bar{position:absolute;left:0;right:0;bottom:0;height:2px;background:#171717}
+  .count-card .bar-fill{height:100%;width:0;background:#fff;transition:width .35s ease}
+  .count-card.voice .bar-fill{background:var(--gold)}
+
+  .card{
+    border:1px solid var(--line);background:var(--panel);
+    border-radius:20px;padding:18px 14px;
+  }
+  @media(min-width:720px){.card{padding:30px 24px}}
+
+  .field{margin-top:18px}
+  .field:first-child{margin-top:0}
+  .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+  .row .field{margin-top:0}
+  .field label{
+    display:block;margin-bottom:8px;font-size:10px;font-weight:600;
+    letter-spacing:.16em;text-transform:uppercase;color:var(--muted);
+  }
+  .field input{
+    width:100%;min-width:0;background:#000;color:#fff;
+    border:1px solid var(--line-2);border-radius:999px;
+    padding:14px 18px;font-size:16px;line-height:1.2;outline:none;
+    transition:border-color .15s,box-shadow .15s;
+    -moz-appearance:textfield;
+  }
+  .field input::-webkit-outer-spin-button,
+  .field input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .field input::placeholder{color:#555}
+  .field input:focus{border-color:#fff;box-shadow:0 0 0 3px rgba(255,215,0,.12)}
+  .field input:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+  .switch{
+    display:flex;align-items:center;gap:12px;margin-top:20px;
+    cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;
+  }
+  .switch input{position:absolute;opacity:0;pointer-events:none}
+  .track{
+    position:relative;width:46px;height:26px;border-radius:999px;
+    background:#171717;border:1px solid #333;flex-shrink:0;
+    transition:background .18s,border-color .18s;
+  }
+  .track::after{
+    content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;
+    border-radius:50%;background:var(--muted);
+    transition:transform .18s,background .18s;
+  }
+  .switch input:checked + .track{background:var(--gold);border-color:var(--gold)}
+  .switch input:checked + .track::after{transform:translateX(20px);background:#000}
+  .switch input:focus-visible + .track{outline:2px solid #fff;outline-offset:2px}
+  .switch-text{font-size:14px;line-height:1.3}
+
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+  .btn{
+    min-height:52px;padding:12px 18px;border-radius:999px;
+    border:1px solid #fff;background:#fff;color:#000;
+    font-size:.82rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;
+    cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+    transition:transform .15s,background .15s,color .15s,border-color .15s;
+  }
+  .btn:hover:not(:disabled){background:#000;color:#fff}
+  .btn:active:not(:disabled){transform:scale(.97)}
+  .btn:focus-visible{outline:2px solid #fff;outline-offset:3px}
+  .btn:disabled{opacity:.35;cursor:not-allowed}
+  .btn.ghost{background:#000;color:#fff;border-color:var(--line-2)}
+  .btn.ghost:hover:not(:disabled){border-color:var(--red);color:var(--red)}
+
+  .log-card{padding:0;overflow:hidden}
+  .log-head{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:14px 16px;border-bottom:1px solid #1a1a1a;
+  }
+  .log-head .t{
+    font-size:10px;font-weight:600;letter-spacing:.2em;
+    text-transform:uppercase;color:var(--muted);
+  }
+  .log-count{font-size:11px;color:var(--dim);white-space:nowrap}
+  .logbox{
+    height:clamp(300px,48vh,460px);overflow-y:auto;overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;padding:6px 0;
+    scrollbar-width:thin;scrollbar-color:#333 transparent;
+  }
+  .logbox::-webkit-scrollbar{width:8px}
+  .logbox::-webkit-scrollbar-track{background:transparent}
+  .logbox::-webkit-scrollbar-thumb{background:#333;border-radius:4px}
+  .ln{
+    display:grid;grid-template-columns:56px 50px minmax(0,1fr);
+    gap:8px;align-items:baseline;padding:6px 14px;
+    font-size:12px;line-height:1.45;
+  }
+  @media(min-width:720px){
+    .ln{grid-template-columns:64px 58px minmax(0,1fr);gap:12px;padding:6px 20px;font-size:13px}
+  }
+  .ln .tm{color:#555;font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .ln .kind{font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+  .ln.sms .kind{color:var(--gold)}
+  .ln.voice .kind{color:var(--blue)}
+  .ln.cycle .kind{color:var(--green)}
+  .ln.system .kind{color:var(--dim)}
+  .ln .msg{min-width:0;overflow-wrap:anywhere;word-break:break-word;color:#e8e8e8}
+  .ln .msg .ok{color:var(--green);font-weight:700}
+  .ln .msg .bad{color:var(--red);font-weight:700}
+  .empty{
+    min-height:220px;margin:14px;padding:24px;display:grid;place-items:center;
+    border:1px dashed #333;border-radius:16px;text-align:center;
+    color:var(--dim);font-size:11px;letter-spacing:.18em;text-transform:uppercase;
+  }
+
+  footer.side{
+    margin-top:48px;padding:28px 18px calc(28px + env(safe-area-inset-bottom));
+    border-top:1px solid var(--line);text-align:center;
+    color:var(--muted);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;
+  }
+
+  @media(prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero wrap">
+  <div class="brand">
+    <div class="pic" aria-hidden="true">SB</div>
+    <h1>seiji <span class="lt">smsbomb</span></h1>
+  </div>
+  <div class="members" id="statusPill" aria-live="polite">
+    <span class="dot" id="dot" aria-hidden="true"></span>
+    <b id="statusTxt"></b>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="block">
+    <h2>session</h2>
+    <div class="count-grid">
+      <div class="count-card">
+        <span class="k">cycle</span>
+        <span class="num" id="sCycle">0</span>
+        <span class="s" id="sUptime">—</span>
+      </div>
+      <div class="count-card">
+        <span class="k">sms</span>
+        <span class="num" id="sSms">0</span>
+        <span class="s" id="sSmsTotal">0</span>
+        <div class="bar"><div class="bar-fill" id="sSmsBar"></div></div>
+      </div>
+      <div class="count-card voice">
+        <span class="k">voice</span>
+        <span class="num voice" id="sVoice">0</span>
+        <span class="s" id="sVoiceTotal">0</span>
+        <div class="bar"><div class="bar-fill" id="sVoiceBar"></div></div>
+      </div>
+      <div class="count-card">
+        <span class="k">target</span>
+        <span class="num target-num" id="sTarget">—</span>
+        <span class="s" id="sMode">—</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>configure</h2>
+    <div class="card">
+      <div class="field">
+        <label for="phone">number</label>
+        <input type="text" id="phone" placeholder="09XXXXXXXXX" autocomplete="off" inputmode="tel" enterkeyhint="go"/>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="rounds">rounds</label>
+          <input type="number" id="rounds" value="3" min="1" max="10" inputmode="numeric"/>
+        </div>
+        <div class="field">
+          <label for="voice">voice</label>
+          <input type="number" id="voice" value="3" min="0" max="10" inputmode="numeric"/>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="interval">interval</label>
+        <input type="number" id="interval" value="0" min="0" max="60" step="0.5" inputmode="decimal"/>
+      </div>
+
+      <label class="switch">
+        <input type="checkbox" id="continuous" checked/>
+        <span class="track"></span>
+        <span class="switch-text">continuous</span>
+      </label>
+
+      <div class="actions">
+        <button class="btn" id="btnStart" type="button">start</button>
+        <button class="btn ghost" id="btnStop" type="button" disabled>stop</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>stream</h2>
+    <div class="card log-card">
+      <div class="log-head">
+        <span class="t">log</span>
+        <span class="log-count" id="logCount">0</span>
+      </div>
+      <div class="logbox" id="log">
+        <div class="empty">waiting</div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="side">seiji smsbomb</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const logBox = $('log');
+const logCount = $('logCount');
+const statusPill = $('statusPill');
+const statusTxt = $('statusTxt');
+
+let autoScroll = true;
+let lastLogHtml = null;
+
+logBox.addEventListener('scroll', () => {
+  autoScroll = logBox.scrollTop + logBox.clientHeight >= logBox.scrollHeight - 24;
+}, {passive:true});
+
+function fmtUptime(s){
+  s = Math.floor(s);
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const r = s % 60;
+  if (h) return h + 'h ' + String(m).padStart(2,'0') + 'm';
+  if (m) return m + 'm ' + String(r).padStart(2,'0') + 's';
+  return r + 's';
+}
+
+function pct(ok, total){
+  return total ? Math.round(ok / total * 100) : 0;
+}
+
+function esc(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function decorate(msg){
+  return esc(msg)
+    .replace(/\bOK\b/g, '<span class="ok">OK</span>')
+    .replace(/\bFAIL\b/g, '<span class="bad">FAIL</span>');
+}
+
+function renderLog(lines){
+  const n = lines.length;
+  logCount.textContent = String(n);
+
+  if (!n){
+    if (lastLogHtml !== 'empty'){
+      logBox.innerHTML = '<div class="empty">waiting</div>';
+      lastLogHtml = 'empty';
+    }
+    return;
+  }
+
+  const html = lines.map(l =>
+    '<div class="ln ' + l.kind + '">' +
+      '<span class="tm">' + l.t + '</span>' +
+      '<span class="kind">' + l.kind + '</span>' +
+      '<span class="msg">' + decorate(l.msg) + '</span>' +
+    '</div>'
+  ).join('');
+
+  if (html === lastLogHtml) return;
+
+  const prevScroll = logBox.scrollTop;
+  logBox.innerHTML = html;
+  lastLogHtml = html;
+  logBox.scrollTop = autoScroll ? logBox.scrollHeight : prevScroll;
+}
+
+async function poll(){
+  try{
+    const r = await fetch('/api/status', {credentials:'same-origin', cache:'no-store'});
+    if (!r.ok) return;
+    const s = await r.json();
+
+    statusPill.classList.toggle('live', s.running);
+    statusTxt.textContent = s.running ? (s.continuous ? 'looping' : 'running') : '';
+
+    $('btnStart').disabled = s.running;
+    $('btnStop').disabled = !s.running;
+
+    $('sCycle').textContent = s.cycle;
+    $('sUptime').textContent = s.running ? fmtUptime(s.uptime) : '—';
+
+    $('sSms').textContent = s.sms_ok;
+    $('sSmsTotal').textContent = s.sms_total + ' · ' + pct(s.sms_ok, s.sms_total) + '%';
+    $('sSmsBar').style.width = pct(s.sms_ok, s.sms_total) + '%';
+
+    $('sVoice').textContent = s.voice_ok;
+    $('sVoiceTotal').textContent = s.voice_total + ' · ' + pct(s.voice_ok, s.voice_total) + '%';
+    $('sVoiceBar').style.width = pct(s.voice_ok, s.voice_total) + '%';
+
+    $('sTarget').textContent = s.phone ? '+63' + s.phone : '—';
+    $('sMode').textContent = s.running
+      ? (s.continuous ? 'loop ' + s.interval + 's' : 'single')
+      : '—';
+
+    renderLog(s.log || []);
+  }catch(e){}
+}
+
+$('btnStart').onclick = async () => {
+  const body = {
+    phone: $('phone').value.trim(),
+    rounds: parseInt($('rounds').value, 10) || 3,
+    voice_calls: parseInt($('voice').value, 10),
+    interval: parseFloat($('interval').value) || 0,
+    continuous: $('continuous').checked
+  };
+  if (isNaN(body.voice_calls)) body.voice_calls = 0;
+
+  $('btnStart').disabled = true;
+  try{
+    const r = await fetch('/api/start', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      credentials:'same-origin',
+      body: JSON.stringify(body)
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!d.ok){
+      alert(d.err || ('failed (' + r.status + ')'));
+      $('btnStart').disabled = false;
+      return;
+    }
+  }catch(e){
+    alert('network error');
+    $('btnStart').disabled = false;
+    return;
+  }
+  poll();
+};
+
+$('btnStop').onclick = async () => {
+  $('btnStop').disabled = true;
+  try{
+    await fetch('/api/stop', {method:'POST', credentials:'same-origin'});
+  }catch(e){}
+  poll();
+};
+
+setInterval(poll, 500);
+poll();
+</script>
+
+</body>
+</html>
